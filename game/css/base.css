@@ -1,0 +1,144 @@
+/* base.css — CINDERPATH layout, top bar, buttons, panels, overlays. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #14101c;
+  color: #f2e8d8;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#app { position: relative; width: 100vw; height: 100vh; min-width: 960px; min-height: 600px; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+
+/* Volcanic backdrop: layered gradients + drifting ember particles (JS). */
+.backdrop {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    radial-gradient(1100px 500px at 78% -10%, rgba(255, 122, 45, .34), transparent 60%),
+    radial-gradient(800px 420px at 12% 110%, rgba(194, 69, 45, .30), transparent 60%),
+    linear-gradient(180deg, #241a33 0%, #33202e 46%, #1c1420 100%);
+}
+.backdrop .ridge {
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46%;
+}
+.ember-dot {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #ffd23e, rgba(255, 122, 45, 0) 70%);
+  animation: ember-rise linear infinite;
+}
+@keyframes ember-rise {
+  from { transform: translateY(0) translateX(0); opacity: 0; }
+  12% { opacity: .95; }
+  to { transform: translateY(-92vh) translateX(46px); opacity: 0; }
+}
+
+/* Top status bar: HP, gold, floor, deck, relics, potions, tools. */
+.topbar {
+  position: relative; z-index: 30; display: flex; align-items: center;
+  gap: 14px; padding: 8px 16px;
+  background: linear-gradient(180deg, rgba(16, 11, 24, .94), rgba(16, 11, 24, .78));
+  border-bottom: 2px solid rgba(255, 179, 71, .45);
+  font-size: 19px; font-weight: bold;
+}
+.topbar .brand { color: #ffb347; letter-spacing: 2px; font-size: 20px; }
+.stat { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.stat .icon { width: 24px; height: 24px; }
+.stat.hp { color: #ff8f9e; } .stat.gold { color: #ffd23e; }
+.stat.floor { color: #b9c8e8; } .stat.seed { color: #9a8fb0; font-size: 14px; }
+.topbar .spacer { flex: 1; }
+.relic-row { display: inline-flex; gap: 5px; }
+.relic-chip, .potion-chip {
+  width: 38px; height: 38px; border-radius: 9px; display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(255, 179, 71, .14); border: 2px solid rgba(255, 179, 71, .65);
+  color: #ffb347; position: relative;
+}
+.relic-chip .icon, .potion-chip .icon { width: 25px; height: 25px; }
+.potion-chip { border-color: rgba(127, 196, 189, .8); color: #7fc4bd;
+  background: rgba(127, 196, 189, .13); }
+.potion-chip.empty { opacity: .28; border-style: dashed; cursor: default; }
+.potion-chip.usable:hover { transform: translateY(-2px); background: rgba(127, 196, 189, .3); }
+
+button {
+  font-family: inherit; cursor: pointer; color: #f2e8d8;
+  background: linear-gradient(180deg, #4a3350, #32203c);
+  border: 2px solid rgba(255, 179, 71, .55); border-radius: 10px;
+  padding: 9px 18px; font-size: 17px; font-weight: bold;
+  transition: transform .08s, background .15s, box-shadow .15s;
+}
+button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #5d4066, #3e2a4c);
+  box-shadow: 0 0 14px rgba(255, 179, 71, .35); transform: translateY(-1px);
+}
+button:disabled { opacity: .42; cursor: default; }
+button.primary {
+  background: linear-gradient(180deg, #e06a2d, #a83e1c);
+  border-color: #ffd23e; color: #fff6e0; font-size: 20px; padding: 12px 30px;
+}
+button.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f07c3a, #bc4a20);
+  box-shadow: 0 0 22px rgba(255, 140, 66, .55);
+}
+.icon-btn { padding: 7px 12px; font-size: 16px; white-space: nowrap; }
+.icon-btn .icon { width: 20px; height: 20px; vertical-align: -4px; }
+
+.panel {
+  position: relative; z-index: 5; margin: auto; max-width: 880px; width: 92%;
+  background: rgba(22, 15, 32, .92); border: 2px solid rgba(255, 179, 71, .5);
+  border-radius: 16px; padding: 26px 34px; text-align: center;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .6);
+}
+.panel h1 { font-size: 44px; color: #ffb347; letter-spacing: 1px; margin-bottom: 8px; }
+.panel h2 { font-size: 32px; color: #ffb347; margin-bottom: 10px; }
+.panel p { font-size: 19px; line-height: 1.5; color: #e8dcc4; }
+.panel .row { display: flex; gap: 14px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+
+/* Tooltip (cards, relics, statuses, map nodes). */
+#tooltip {
+  position: fixed; z-index: 200; pointer-events: none; display: none;
+  max-width: 320px; padding: 10px 14px; border-radius: 10px;
+  background: rgba(14, 9, 22, .97); border: 2px solid rgba(255, 179, 71, .7);
+  font-size: 16px; line-height: 1.4; box-shadow: 0 10px 30px rgba(0,0,0,.6);
+}
+#tooltip b { color: #ffb347; }
+
+/* Modal overlay: deck viewer, card picker, help. */
+.overlay {
+  position: absolute; inset: 0; z-index: 100; display: flex;
+  background: rgba(8, 5, 14, .82);
+}
+.overlay .sheet {
+  margin: auto; width: min(1060px, 94vw); max-height: 92vh; overflow-y: auto;
+  background: #1e1529; border: 2px solid rgba(255, 179, 71, .55);
+  border-radius: 16px; padding: 22px 28px;
+}
+.overlay h2 { color: #ffb347; font-size: 30px; margin-bottom: 6px; text-align: center; }
+.overlay .sub { text-align: center; color: #cbbfa5; font-size: 17px; margin-bottom: 16px; }
+.deck-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.deck-grid .card { position: relative; transform: none !important; }
+.help-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 34px;
+  font-size: 17px; line-height: 1.55; }
+.help-cols b { color: #ffb347; }
+
+/* Combat log drawer. */
+#logdrawer {
+  position: absolute; right: 0; top: 56px; bottom: 0; width: 330px; z-index: 60;
+  background: rgba(14, 9, 22, .95); border-left: 2px solid rgba(255,179,71,.45);
+  padding: 14px 16px; overflow-y: auto; font-size: 15.5px; line-height: 1.5;
+  transform: translateX(105%); transition: transform .25s;
+}
+#logdrawer.open { transform: none; }
+#logdrawer h3 { color: #ffb347; margin-bottom: 8px; }
+#logdrawer div { border-bottom: 1px solid rgba(255,255,255,.07); padding: 3px 0; }
+
+.shake { animation: shake .38s; }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-9px, 3px); } 40% { transform: translate(8px, -3px); }
+  60% { transform: translate(-6px, -2px); } 80% { transform: translate(5px, 2px); }
+}
+.flash-red { animation: flash-red .4s; }
+@keyframes flash-red { 0% { box-shadow: inset 0 0 0 999px rgba(220, 40, 40, .28); }
+  100% { box-shadow: inset 0 0 0 999px rgba(220, 40, 40, 0); } }
