@@ -20,13 +20,16 @@ generated in code: inline SVG creatures and WebAudio synthesis.
 
 - **Branching map** of 14 floors: battles, elites, rests, shops and events,
   every path ending at the boss. You choose the route and the risk.
-- **46 cards** across three archetypes with real synergies — Ember
-  (Vulnerable, Strength, multi-hit), Frost (Block walls, Weak, Shield Slam),
-  Thorn (Poison, Thorns, regeneration) — plus neutral draw/energy glue.
-  Every card has an upgraded form.
+- **50 cards** across three archetypes with real synergies — Ember
+  (Vulnerable, Strength, multi-hit, Blood Kindling's HP-for-energy),
+  Frost (Block walls, Weak, Shield Slam), Thorn (Poison stacks with a
+  Venom Detonation payoff, Thorns, regeneration) — plus neutral
+  draw/energy glue. Every card has an upgraded form.
 - **13 enemies** with telegraphed intents (attack / multi-hit / block /
   buff / hex / poison / heal), 2 elites, and a two-phase boss that enrages
   below half HP.
+- **Incoming-damage preview**: the combat HUD totals every telegraphed
+  attack against your Block, so ending a turn is an informed decision.
 - **12 relics, 3 potions, 6 branching events**, gold economy, shop with
   card removal, rest sites (heal or forge an upgrade), card draft of
   1-from-3 after every victory (skipping is a real choice).
@@ -57,8 +60,8 @@ generated in code: inline SVG creatures and WebAudio synthesis.
 | `main.ts` | Packages `game/` + `screenshots/` and writes `dossier.json` |
 
 Balance was tuned with a greedy bot playing full runs headlessly against
-`engine.js` (60 seeded runs: ~27% victories, ~62% reaching the boss — a
-human reading intents does considerably better).
+`engine.js` (600 seeded runs: ~39% victories, ~66% reaching the boss —
+a human reading intents and the incoming-damage preview does better).
 
 ## License
 

@@ -37,7 +37,7 @@ const BESTIARY = (() => {
     { k: 'atk', v: 11, w: 3 }, { k: 'block', v: 8, w: 1 },
     { k: 'buff', str: 2, w: 1, from: 3 }]);
   E('grave-moth', 'Grave Moth', [28, 36], 'moth', 'normal', [
-    { k: 'atk', v: 6, w: 2 }, { k: 'debuff', weak: 2, w: 2 },
+    { k: 'atk', v: 6, w: 2 }, { k: 'debuff', weak: 2, w: 2, from: 2 },
     { k: 'heal', v: 8, w: 1, from: 3 }]);
   E('rust-knight', 'Rust Knight', [42, 50], 'knight', 'normal', [
     { k: 'atk', v: 10, w: 3 }, { k: 'block', v: 12, w: 2 },

@@ -35,8 +35,11 @@ const RENDER = (() => {
       'L1280 275 L1280 360Z" fill="rgba(12,7,18,.8)"/></svg>' +
       '<svg style="position:absolute;inset:0;width:100%;height:100%" ' +
       'viewBox="0 0 1280 800" preserveAspectRatio="none">' +
-      '<circle cx="1080" cy="110" r="46" fill="rgba(255,214,150,.13)"/>' +
-      '<circle cx="1080" cy="110" r="33" fill="rgba(255,230,190,.22)"/>' +
+      '<circle cx="1096" cy="92" r="44" fill="rgba(255,190,120,.10)"/>' +
+      '<circle cx="1096" cy="92" r="27" fill="rgba(255,224,178,.30)"/>' +
+      '<circle cx="1086" cy="84" r="6" fill="rgba(210,170,130,.30)"/>' +
+      '<circle cx="1106" cy="100" r="4" fill="rgba(210,170,130,.30)"/>' +
+      '<circle cx="1098" cy="104" r="3" fill="rgba(210,170,130,.28)"/>' +
       '</svg>' + dots + '</div>';
   }
 
@@ -81,7 +84,7 @@ const RENDER = (() => {
     const def = CARDS.resolve(inst);
     const text = esc(def.text).replace(/(\d+)/g, '<b>$1</b>');
     const cls = 'card arch-' + def.arch + ' rarity-' + def.rarity +
-      (opts.unplayable ? ' unplayable' : '') +
+      (opts.unplayable || opts.dim ? ' unplayable' : '') +
       (opts.selected ? ' selected' : '');
     const style = opts.style ? ' style="' + opts.style + '"' : '';
     const attrs = (opts.act ? ' data-act="' + opts.act + '"' : '') +
@@ -188,29 +191,56 @@ const RENDER = (() => {
         '</div>';
     });
 
-    // Hand fan
-    const mid = (c.hand.length - 1) / 2;
+    // Hand fan: overlap grows only as the hand does, so a normal hand
+    // stays fully readable and never buries the piles or END TURN.
+    const n = c.hand.length;
+    const mid = (n - 1) / 2;
+    const CARD_W = 146, AVAIL = 738;
+    let margin = 6;
+    if (n > 1) margin = Math.max(-37, Math.min(6,
+      (AVAIL - n * CARD_W) / (2 * (n - 1))));
+    const rotStep = Math.min(2.6, 13 / Math.max(1, n - 1));
     let hand = '';
     c.hand.forEach((inst, i) => {
       const def = CARDS.resolve(inst);
-      const rot = (i - mid) * 4.2;
-      const lift = Math.abs(i - mid) * 7;
+      const rot = (i - mid) * rotStep;
+      const lift = Math.abs(i - mid) * 4;
       hand += cardHtml(inst, {
         act: 'card', i, keyHint: i < 9 ? String(i + 1) : '',
         unplayable: def.cost > c.energy,
         selected: ui.selected === i,
-        style: 'transform:rotate(' + rot + 'deg) translateY(' + lift + 'px)',
+        style: 'margin-left:' + margin + 'px;margin-right:' + margin +
+          'px;transform:rotate(' + rot + 'deg) translateY(' + lift + 'px)',
       });
     });
+
+    // Incoming-damage preview: exactly what ending the turn now costs.
+    const incoming = c.enemies.reduce((sum, e) => {
+      if (e.hp <= 0) return sum;
+      const d = ENGINE.intentDamage(e);
+      return sum + (d ? d.per * d.hits : 0);
+    }, 0);
+    const net = Math.max(0, incoming - c.block);
+    const incomingChip = '<div class="incoming' + (net > 0 ? ' hurt' : ' safe') +
+      '" data-tip="<b>Incoming damage</b><br>Telegraphed enemy attacks total ' +
+      incoming + '. Your Block absorbs ' + Math.min(c.block, incoming) +
+      ' if you end the turn now.">' +
+      ART.icon('swords') + ' Incoming <b>' + incoming + '</b>' +
+      '<span>' + (incoming === 0 ? 'no attacks telegraphed'
+        : net > 0 ? 'Block ' + c.block + ' → take ' + net + ' HP'
+        : 'fully blocked') + '</span></div>';
 
     const powers = c.powers.length
       ? '<div style="position:absolute;left:30px;top:14px;z-index:6;' +
         'font-size:16px;color:#ffd9a0;text-shadow:0 2px 4px #000">' +
         c.powers.map((p) => '✦ ' + esc(p.name)).join('<br>') + '</div>' : '';
 
-    return '<div class="arena" id="arena">' + powers + fighters +
+    return '<div class="arena' + (ui.selected >= 0 ? ' targeting' : '') +
+      '" id="arena">' + powers + fighters +
+      (ui.selected >= 0
+        ? '<div class="target-hint">Choose a target</div>' : '') +
       '<div class="turn-banner" id="turn-banner"></div></div>' +
-      '<div class="combat-strip">' +
+      '<div class="combat-strip">' + incomingChip +
       '<div class="energy-orb" data-tip="<b>Energy</b><br>Spend Energy to play cards. Refills each turn.">' +
         '<div class="num">' + c.energy + '/' + c.maxEnergy + '</div>' +
         '<div class="lbl">ENERGY</div></div>' +
@@ -238,7 +268,8 @@ const RENDER = (() => {
     const reach = ENGINE.reachable(run);
     const W = 900, H = 620;
     const x = (lane) => 80 + lane * ((W - 160) / (ENGINE.LANES - 1));
-    const y = (row) => H - 32 - row * ((H - 86) / ENGINE.ROWS);
+    const y = (row) => H - 26 - row * ((H - 78) / ENGINE.ROWS) -
+      (row === ENGINE.ROWS ? 16 : 0);
     let lines = '';
     for (const n of run.map.nodes) {
       for (const toId of n.next) {
@@ -358,10 +389,15 @@ const RENDER = (() => {
     let body = '<div class="panel" style="max-width:920px">' +
       '<h2>' + esc(ev.def.title) + '</h2><p>' + esc(ev.def.body) + '</p>';
     if (!ev.resolved) {
-      body += '<div class="choice-row">' + ev.def.choices.map((ch, i) =>
-        '<button class="choice-box" data-act="event-choice" data-i="' + i +
-        '" style="width:262px"><h3 style="font-size:20px">' + esc(ch.label) +
-        '</h3><p>' + esc(ch.hint) + '</p></button>').join('') + '</div>';
+      body += '<div class="choice-row">' + ev.def.choices.map((ch, i) => {
+        const cost = ch.fx.gamble || (ch.fx.gold < 0 ? -ch.fx.gold : 0);
+        const cant = cost > run.gold;
+        return '<button class="choice-box" data-act="event-choice" data-i="' + i +
+          '" style="width:262px"' + (cant ? ' disabled' : '') +
+          '><h3 style="font-size:20px">' + esc(ch.label) + '</h3><p>' +
+          esc(ch.hint) + (cant ? ' (need ' + cost + ' gold)' : '') +
+          '</p></button>';
+      }).join('') + '</div>';
     } else {
       body += '<div class="event-result">' + esc(ev.resolved) + '</div>' +
         '<div class="row"><button class="primary" data-act="to-map">' +
@@ -415,11 +451,13 @@ const RENDER = (() => {
       '<b>L</b> log · <b>M</b> mute</div></div>';
   }
 
-  function deckOverlay(title, sub, cards, act) {
+  function deckOverlay(title, sub, cards, act, dimUpgraded) {
     return '<div class="overlay" data-act="overlay-bg"><div class="sheet">' +
       '<h2>' + esc(title) + '</h2><div class="sub">' + esc(sub) + '</div>' +
       '<div class="deck-grid">' +
-      cards.map((inst, i) => cardHtml(inst, act ? { act, i } : {})).join('') +
+      cards.map((inst, i) => cardHtml(inst,
+        Object.assign(act ? { act, i } : {},
+          { dim: !!(dimUpgraded && inst.up) }))).join('') +
       '</div><div class="row" style="display:flex;justify-content:center;margin-top:20px">' +
       '<button data-act="close-overlay">Close (Esc)</button></div></div></div>';
   }

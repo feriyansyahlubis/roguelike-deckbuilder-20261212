@@ -42,7 +42,9 @@
     if (!run) {
       html += '<div class="screen">' + RENDER.titleHtml(!!loadSave()) + '</div>';
     } else {
-      html += '<div class="screen" id="screen">' + RENDER.topbar(run, muted);
+      const lowHp = !run.over && run.hp <= run.maxHp * 0.25;
+      html += '<div class="screen' + (lowHp ? ' lowhp' : '') +
+        '" id="screen">' + RENDER.topbar(run, muted);
       if (run.screen === 'combat') html += RENDER.combatHtml(run, ui);
       else if (run.screen === 'map') html += RENDER.mapHtml(run);
       else if (run.screen === 'reward') html += RENDER.rewardHtml(run);
@@ -116,7 +118,7 @@
     let delay = 0;
     for (const ev of events) {
       const at = delay;
-      delay += ev.t === 'dmg' ? 130 : 60;
+      delay += ev.t === 'dmg' ? 130 : ev.t === 'banner' || ev.t === 'enemyTurn' ? 600 : 60;
       setTimeout(() => {
         if (ev.t === 'dmg') {
           const pos = fighterCenter(ev.who, ev.idx);
@@ -166,6 +168,8 @@
           }
         } else if (ev.t === 'enemyTurn') {
           banner('ENEMY TURN');
+        } else if (ev.t === 'banner') {
+          banner(ev.text);
         } else if (ev.t === 'enrage') {
           banner('VESKAR ENRAGES!');
           AUDIO.play('bigHit');
@@ -190,7 +194,8 @@
   }
 
   function needsTarget(def) {
-    return def.type === 'attack' || def.fx.poison || def.fx.vuln || def.fx.weak;
+    return (def.type === 'attack' && !def.fx.aoe) || def.fx.poison ||
+           def.fx.vuln || def.fx.weak || def.fx.poisonBurst;
   }
 
   function tryPlayCard(handIdx, targetIdx) {
@@ -209,7 +214,38 @@
     }
     const target = targetIdx !== undefined && targetIdx !== null
       ? targetIdx : ui.target;
+    flyCard(handIdx, def);
     if (ENGINE.playCard(run, handIdx, target)) afterAction();
+  }
+
+  // Clone the played card and fling it toward its pile while the real
+  // state re-renders underneath — pure feel, no input is blocked.
+  function flyCard(handIdx, def) {
+    try {
+      const el = document.querySelector('.hand .card[data-i="' + handIdx + '"]');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const clone = el.cloneNode(true);
+      clone.classList.add('fly-clone');
+      clone.style.left = r.left + 'px';
+      clone.style.top = r.top + 'px';
+      clone.style.width = r.width + 'px';
+      clone.style.height = r.height + 'px';
+      document.body.appendChild(clone);
+      const exhaust = def.fx.exhaust || def.type === 'power';
+      const pile = document.querySelector(exhaust ? '.pile.exhaust' : '.pile.discard');
+      const pr = pile ? pile.getBoundingClientRect()
+        : { left: window.innerWidth - 160, top: window.innerHeight - 160,
+            width: 70, height: 90 };
+      requestAnimationFrame(() => {
+        clone.style.transform = 'translate(' +
+          (pr.left + pr.width / 2 - (r.left + r.width / 2)) + 'px,' +
+          (pr.top + pr.height / 2 - (r.top + r.height / 2)) +
+          'px) scale(.32) rotate(' + (exhaust ? -14 : 10) + 'deg)';
+        clone.style.opacity = '0.25';
+      });
+      setTimeout(() => clone.remove(), 380);
+    } catch (e) { /* animation is optional */ }
   }
 
   function startNewRun(seed) {
@@ -316,7 +352,8 @@
     },
     'rest-upgrade': () => {
       ui.overlay = RENDER.deckOverlay('FORGE A CARD',
-        'Choose a card to upgrade permanently.', run.deck, 'upgrade-card');
+        'Choose a card to upgrade permanently (dimmed cards are already +).',
+        run.deck, 'upgrade-card', true);
       render();
     },
     'upgrade-card': (el) => {
@@ -328,8 +365,8 @@
       } else AUDIO.play('error');
     },
     'event-choice': (el) => {
-      ENGINE.resolveEvent(run, Number(el.dataset.i));
-      AUDIO.play('click');
+      const done = ENGINE.resolveEvent(run, Number(el.dataset.i));
+      AUDIO.play(done ? 'click' : 'error');
       afterAction();
     },
   };

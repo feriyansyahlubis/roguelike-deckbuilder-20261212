@@ -1,4 +1,4 @@
-// cards-data.js — the CINDERPATH card pool (44 cards, three archetypes).
+// cards-data.js — the CINDERPATH card pool (50 cards, three archetypes).
 //
 // Archetypes and their synergies:
 //   ember  — raw damage, Vulnerable, multi-hit, Strength scaling.
@@ -12,7 +12,8 @@
 // vuln, weak, poison, aoePoison, aoeVuln, str, dex, heal, thorns, regen,
 // selfDmg, exhaust (remove from combat after play), shieldSlam (damage
 // equals current Block), vulnBonus (extra damage vs Vulnerable targets),
-// strMult (Strength counts this many times), power {kind, amount}.
+// strMult (Strength counts this many times), poisonBurst (damage equal to
+// this many times the target's current Poison), power {kind, amount}.
 'use strict';
 const CARDS = (() => {
   const defs = {};
@@ -74,6 +75,11 @@ const CARDS = (() => {
     { aoe: 24, exhaust: true },
     { text: 'Deal 32 damage to ALL enemies. Exhaust.',
       fx: { aoe: 32, exhaust: true } });
+  C('blood-kindling', 'Blood Kindling', 0, 'skill', 'ember', 'uncommon', 'kindling',
+    'Lose 4 HP. Gain 2 Energy. Draw 1 card. Exhaust.',
+    { selfDmg: 4, energy: 2, draw: 1, exhaust: true },
+    { text: 'Lose 3 HP. Gain 2 Energy. Draw 1 card. Exhaust.',
+      fx: { selfDmg: 3, energy: 2, draw: 1, exhaust: true } });
   C('ember-ascendant', 'Ember Ascendant', 2, 'power', 'ember', 'rare', 'ascend',
     'At the start of your turn, gain 1 Strength.',
     { power: { kind: 'strTurn', amount: 1 } },
@@ -123,6 +129,11 @@ const CARDS = (() => {
   C('avalanche', 'Avalanche', 3, 'attack', 'frost', 'rare', 'avalanche',
     'Deal 30 damage.', { dmg: 30 },
     { text: 'Deal 40 damage.', fx: { dmg: 40 } });
+  C('glaciers-grasp', "Glacier's Grasp", 2, 'attack', 'frost', 'uncommon', 'grasp',
+    'Deal 8 damage. Gain 7 Block. Apply 2 Weak.',
+    { dmg: 8, block: 7, weak: 2 },
+    { text: 'Deal 11 damage. Gain 9 Block. Apply 2 Weak.',
+      fx: { dmg: 11, block: 9, weak: 2 } });
   C('stone-skin', 'Stone Skin', 2, 'power', 'frost', 'rare', 'stone',
     'At the start of your turn, gain 5 Block. Gain 1 Dexterity.',
     { power: { kind: 'blockTurn', amount: 5 }, dex: 1 },
@@ -159,6 +170,11 @@ const CARDS = (() => {
     'At the start of your turn, apply 2 Poison to ALL enemies.',
     { power: { kind: 'poisonTurn', amount: 2 } },
     { cost: 1, text: 'At the start of your turn, apply 2 Poison to ALL enemies.' });
+  C('venom-detonation', 'Venom Detonation', 1, 'attack', 'thorn', 'rare', 'detonate',
+    "Deal damage equal to twice the target's Poison. Apply 2 Poison.",
+    { poisonBurst: 2, poison: 2 },
+    { text: "Deal damage equal to 3 times the target's Poison. Apply 2 Poison.",
+      fx: { poisonBurst: 3, poison: 2 } });
   C('phoenix-heart', 'Phoenix Heart', 1, 'power', 'thorn', 'rare', 'phoenix',
     'Gain 3 Regeneration.', { regen: 3 },
     { text: 'Gain 4 Regeneration.', fx: { regen: 4 } });
@@ -186,6 +202,10 @@ const CARDS = (() => {
     { energy: 2, draw: 1, exhaust: true },
     { text: 'Gain 2 Energy. Draw 2 cards. Exhaust.',
       fx: { energy: 2, draw: 2, exhaust: true } });
+  C('iron-rations', 'Iron Rations', 1, 'skill', 'neutral', 'uncommon', 'rations',
+    'Heal 3 HP. Gain 6 Block. Exhaust.', { heal: 3, block: 6, exhaust: true },
+    { text: 'Heal 5 HP. Gain 9 Block. Exhaust.',
+      fx: { heal: 5, block: 9, exhaust: true } });
   C('time-sand', 'Sand of Hours', 1, 'skill', 'neutral', 'rare', 'sand',
     'Draw 3 cards. Exhaust.', { draw: 3, exhaust: true },
     { cost: 0, text: 'Draw 3 cards. Exhaust.' });

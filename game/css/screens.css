@@ -24,30 +24,30 @@
 .title-keys b { color: #ffd9a0; }
 
 /* ---- Map ----------------------------------------------------------------- */
-.map-head { position: relative; z-index: 5; text-align: center; padding: 6px 0 0; }
-.map-head h2 { font-size: 30px; color: #ffb347; letter-spacing: 2px;
+.map-head { position: relative; z-index: 5; text-align: center; padding: 2px 0 0; }
+.map-head h2 { font-size: 28px; color: #ffb347; letter-spacing: 2px;
   text-shadow: 0 3px 8px #000; }
 .map-head p { font-size: 17.5px; color: #e8dcc4; text-shadow: 0 2px 5px #000; }
 .map-wrap { position: relative; z-index: 4; flex: 1; margin: 0 auto 2px;
   width: min(900px, 94vw); }
 .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map-node {
-  position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px;
   border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 35% 30%, #4a3350, #241a33);
   border: 3px solid #8a7a9a; color: #e8dcc4; z-index: 3; padding: 0;
 }
-.map-node .icon { width: 26px; height: 26px; }
+.map-node .icon { width: 23px; height: 23px; }
 .map-node.battle { border-color: #ff8c42; color: #ffb347; }
-.map-node.elite { border-color: #ffd23e; color: #ffd23e; width: 50px; height: 50px;
-  margin: -25px 0 0 -25px; box-shadow: 0 0 18px rgba(255,210,62,.5); }
+.map-node.elite { border-color: #ffd23e; color: #ffd23e; width: 46px; height: 46px;
+  margin: -23px 0 0 -23px; box-shadow: 0 0 18px rgba(255,210,62,.5); }
 .map-node.rest { border-color: #7ed957; color: #a8e68a; }
 .map-node.shop { border-color: #ffd23e; color: #ffe9a3; }
 .map-node.event { border-color: #b48ce8; color: #cdb0f2; }
-.map-node.boss { width: 74px; height: 74px; margin: -37px 0 0 -37px;
+.map-node.boss { width: 60px; height: 60px; margin: -30px 0 0 -30px;
   border-color: #ff5a2d; color: #ff8a5a; border-width: 4px;
   box-shadow: 0 0 30px rgba(255,90,45,.65); }
-.map-node.boss .icon { width: 44px; height: 44px; }
+.map-node.boss .icon { width: 36px; height: 36px; }
 .map-node.visited { opacity: .45; }
 .map-node.current { border-color: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.35),
   0 0 22px rgba(255,255,255,.5); opacity: 1; }
@@ -59,7 +59,7 @@
   50% { box-shadow: 0 0 0 7px rgba(255,210,62,.22), 0 0 24px rgba(255,210,62,.85); }
 }
 .map-legend { position: relative; z-index: 5; display: flex; gap: 22px;
-  justify-content: center; padding: 2px 0 8px; font-size: 16.5px; font-weight: bold;
+  justify-content: center; padding: 2px 0 6px; font-size: 16px; font-weight: bold;
   color: #e8dcc4; text-shadow: 0 2px 4px #000; }
 .map-legend .icon { width: 21px; height: 21px; vertical-align: -4px; margin-right: 5px; }
 
@@ -75,7 +75,7 @@
 .loot-chip .icon { width: 27px; height: 27px; }
 .draft-row { display: flex; gap: 26px; justify-content: center; margin-top: 20px; }
 .draft-row .card { margin: 0; width: 196px; height: 278px; }
-.draft-row .card .cname { font-size: 21px; }
+.draft-row .card .cname { font-size: 20px; padding-left: 56px; }
 .draft-row .card .cart { height: 96px; }
 .draft-row .card .ctext { font-size: 18.5px; }
 .draft-row .card:hover { transform: translateY(-14px) scale(1.05);
@@ -87,6 +87,7 @@
 .shop-item { text-align: center; }
 .shop-item .card { margin: 0 auto; width: 178px; height: 252px; }
 .shop-item .card:hover { transform: translateY(-10px) scale(1.04); }
+.shop-item .card .cname { font-size: 16px; padding-left: 50px; }
 .price-tag { margin-top: 9px; font-size: 20px; font-weight: bold; color: #ffd23e; }
 .price-tag .icon { width: 21px; height: 21px; vertical-align: -3px; }
 .shop-item.sold { opacity: .38; filter: grayscale(.8); pointer-events: none; }

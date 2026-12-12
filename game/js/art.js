@@ -155,16 +155,25 @@ const ART = (() => {
       eyes(82, 118, 62, 7, p[3]) +
       '<path d="M80 84 h40 l-8 12 h-24Z" fill="#e8dcc8"/>',
     hero: (p) =>
-      '<path d="M100 194 L70 108 Q100 92 130 108Z" fill="' + p[0] + '"/>' +
-      '<path d="M70 108 L38 168 L62 176 L84 126Z" fill="' + p[1] + '"/>' +
-      '<circle cx="100" cy="72" r="28" fill="#e8b98d"/>' +
-      '<path d="M70 66 Q76 34 100 32 Q126 34 130 66 Q114 50 100 52 Q84 50 70 66Z" fill="#3a2a20"/>' +
-      '<path d="M128 112 L180 58 l9 9 L140 126Z" fill="#d8dee6"/>' +
-      '<path d="M124 124 l16-14 l8 10 l-16 12Z" fill="' + p[2] + '"/>' +
-      '<path d="M44 110 h30 v46 q-15 13-30 0Z" fill="' + p[1] + '"/>' +
-      '<path d="M59 118 q9 12 0 24 q-9-12 0-24" fill="' + p[2] + '"/>' +
-      eyes(89, 111, 72, 4.5, '#2c1e14') +
-      '<path d="M90 90 q10 6 20 0" stroke="#9a6a4a" stroke-width="4" fill="none"/>',
+      '<path d="M78 96 Q34 130 30 192 L86 192 Q70 140 84 104Z" fill="#7e2a1a"/>' +
+      '<path d="M100 194 L68 106 Q100 88 132 106Z" fill="' + p[0] + '"/>' +
+      '<path d="M68 106 L36 168 L62 178 L84 124Z" fill="' + p[1] + '"/>' +
+      '<path d="M76 150 h48 l-4 14 h-40Z" fill="' + p[1] + '"/>' +
+      '<rect x="92" y="150" width="16" height="14" rx="3" fill="' + p[2] + '"/>' +
+      '<path d="M100 112 q11 15 0 30 q-11-15 0-30" fill="' + p[2] + '"/>' +
+      '<circle cx="100" cy="70" r="28" fill="#e8b98d"/>' +
+      '<path d="M68 72 Q66 30 100 26 Q134 30 132 72 Q126 44 100 42 Q74 44 68 72Z" fill="' + p[1] + '"/>' +
+      '<path d="M100 26 q6-16 22-20 q-4 14-14 22Z" fill="#ff8c42"/>' +
+      '<path d="M76 96 Q100 110 124 96 L118 112 Q100 122 82 112Z" fill="#c2452d"/>' +
+      '<path d="M128 112 L182 56 l9 9 L140 126Z" fill="#eef3f8"/>' +
+      '<path d="M132 108 L178 60" stroke="#ffb347" stroke-width="4"/>' +
+      '<path d="M122 126 l18-16 l8 10 l-18 14Z" fill="' + p[2] + '"/>' +
+      '<path d="M42 108 h32 v48 q-16 14-32 0Z" fill="' + p[1] + '"/>' +
+      '<path d="M42 108 h32 v10 h-32Z" fill="' + p[2] + '"/>' +
+      '<path d="M58 122 q10 13 0 26 q-10-13 0-26" fill="' + p[2] + '"/>' +
+      eyes(89, 111, 70, 4.5, '#2c1e14') +
+      '<path d="M90 88 q10 6 20 0" stroke="#9a6a4a" stroke-width="4" fill="none"/>' +
+      '<path d="M76 190 h20 v8 h-24Z M106 190 h20 l4 8 h-24Z" fill="#2c1e14"/>',
   };
 
   function creature(kind, cls) {
@@ -222,6 +231,10 @@ const ART = (() => {
     calm: '<circle cx="50" cy="30" r="16" fill="#f2d8a3"/><path d="M22 60 Q50 44 78 60" stroke="#7fc4bd" stroke-width="9" fill="none" stroke-linecap="round"/>',
     rain: '<path d="M26 8 L18 40 M50 6 L42 40 M74 8 L66 40" stroke="#9fd8e8" stroke-width="7" stroke-linecap="round"/><path d="M18 40 l-4 12 l12-6Z M42 40 l-4 12 l12-6Z M66 40 l-4 12 l12-6Z" fill="#d8dee6"/>',
     rush: '<path d="M54 4 L26 40 h18 L38 66 L74 28 H54Z" fill="#ffd23e"/>',
+    kindling: '<path d="M50 64 Q30 48 38 28 Q44 40 50 42 Q48 24 62 12 Q60 30 70 40 Q80 52 68 62 Q58 68 50 64Z" fill="#ff8c42"/><path d="M34 18 q8 10 0 16 q-8-6 0-16Z" fill="#c2452d"/>',
+    grasp: '<path d="M22 62 Q20 26 44 16 L48 34 Q34 40 34 62Z M48 62 Q48 20 72 12 L74 32 Q60 38 60 62Z M74 62 Q76 30 94 24 L92 44 Q84 48 84 62Z" fill="#bffcff"/><path d="M14 62 h80" stroke="#3f7d78" stroke-width="7" stroke-linecap="round"/>',
+    detonate: '<circle cx="50" cy="38" r="15" fill="#8fce4e"/><path d="M50 4 v14 M50 58 v10 M14 38 h14 M72 38 h14 M24 12 l10 10 M76 12 L66 22 M24 62 l10-8 M76 62 L66 54" stroke="#eaffb0" stroke-width="7" stroke-linecap="round"/>',
+    rations: '<rect x="26" y="24" width="48" height="38" rx="8" fill="#9a6a4a"/><path d="M26 38 h48 M50 24 v38" stroke="#5f3f28" stroke-width="6"/><circle cx="50" cy="14" r="9" fill="#c2452d"/><path d="M50 6 q4-6 12-6" stroke="#5e7a4e" stroke-width="5" fill="none"/>',
     sand: '<path d="M34 6 h32 M34 64 h32 M38 6 q0 22 12 29 q12-7 12-29 M38 64 q0-18 12-24 q12 6 12 24" stroke="#d8c9a3" stroke-width="6" fill="none"/><path d="M42 58 q8-8 16 0Z" fill="#ffd23e"/>',
   };
 

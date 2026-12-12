@@ -223,6 +223,10 @@ const ENGINE = (() => {
     for (const e of combat.enemies) rollIntent(run, combat, e);
     log(run, '— ' + combat.enemies.map((e) => e.name).join(' & ') +
              ' blocks the path! —');
+    if (node.type === 'boss')
+      fx(run, { t: 'banner', text: 'VESKAR, HEART OF THE MOUNTAIN' });
+    else if (node.type === 'elite')
+      fx(run, { t: 'banner', text: 'ELITE — ' + combat.enemies[0].name.toUpperCase() });
     startPlayerTurn(run, true);
     return combat;
   }
@@ -417,8 +421,9 @@ const ENGINE = (() => {
     if (!inst) return false;
     const def = C.resolve(inst);
     if (def.cost > c.energy) return false;
-    const needsTarget = def.type === 'attack' || def.fx.poison ||
-                        def.fx.vuln || def.fx.weak;
+    const needsTarget = (def.type === 'attack' && !def.fx.aoe) ||
+                        def.fx.poison || def.fx.vuln || def.fx.weak ||
+                        def.fx.poisonBurst;
     let target = c.enemies[targetIdx];
     if (needsTarget && (!target || target.hp <= 0))
       target = aliveEnemies(run)[0];
@@ -442,6 +447,10 @@ const ENGINE = (() => {
     const strBonus = c.str * (f.strMult || 1);
     if (f.shieldSlam) {
       damageEnemy(run, target, c.block, def.name);
+    }
+    if (f.poisonBurst && target) {
+      // Payoff for a Poison stack: burst it without consuming it.
+      damageEnemy(run, target, target.poison * f.poisonBurst, def.name);
     }
     if (f.dmg) {
       const hits = f.hits || 1;
@@ -545,6 +554,7 @@ const ENGINE = (() => {
     c.frail = Math.max(0, c.frail - 1);
     for (const e of c.enemies) if (e.hp > 0) rollIntent(run, c, e);
     startPlayerTurn(run, false);
+    if (!c.over) fx(run, { t: 'banner', text: 'YOUR TURN' });
   }
 
   function enemyAct(run, enemy, m) {
@@ -677,7 +687,8 @@ const ENGINE = (() => {
 
   // ------------------------------------------------------------------ rest
   function restHeal(run) {
-    const amount = Math.round(run.maxHp * 0.3);
+    const amount = Math.round(run.maxHp * 0.3) +
+                   (relicHook(run, 'healOnRestBonus') || 0);
     const healed = heal(run, amount);
     log(run, 'You rest by the embers and heal ' + healed + ' HP.');
     return healed;
@@ -699,11 +710,7 @@ const ENGINE = (() => {
     const f = choice.fx;
     const notes = [];
     if (f.gold) {
-      if (f.gold < 0 && run.gold < -f.gold) {
-        notes.push('You cannot afford that.');
-        ev.resolved = notes.join(' ');
-        return ev.resolved;
-      }
+      if (f.gold < 0 && run.gold < -f.gold) return null; // pick another
       const got = gainGold(run, f.gold);
       notes.push((got >= 0 ? '+' : '') + got + ' Gold.');
     }
@@ -711,7 +718,9 @@ const ENGINE = (() => {
     if (f.maxHp) { run.maxHp += f.maxHp; heal(run, f.maxHp);
                    notes.push('+' + f.maxHp + ' Max HP.'); }
     if (f.dmg) { hurtOutsideCombat(run, f.dmg);
-                 notes.push('Lost ' + f.dmg + ' HP.'); }
+                 notes.push('Lost ' + f.dmg + ' HP.');
+                 if (run.over) { ev.resolved = notes.join(' ');
+                                 return ev.resolved; } }
     if (f.relic) { const id = randomRelic(run);
                    notes.push(id ? 'Gained ' + B.relics[id].name + '.'
                                  : 'The altar is silent.'); }
@@ -742,8 +751,9 @@ const ENGINE = (() => {
     if (f.gamble) {
       if (run.gold < f.gamble) notes.push('You cannot cover the bet.');
       else if (R.chance(run.rng, 0.5)) {
-        gainGold(run, f.gamble * 2 + 10);
-        notes.push('The dice love you! +' + (f.gamble * 2 + 10) + ' Gold.');
+        run.gold -= f.gamble; // stake down, then the pot pays out
+        const pot = gainGold(run, f.gamble * 2 + 10);
+        notes.push('The dice love you! +' + pot + ' Gold (stake included).');
       } else {
         run.gold -= f.gamble;
         notes.push('Snake eyes. -' + f.gamble + ' Gold.');

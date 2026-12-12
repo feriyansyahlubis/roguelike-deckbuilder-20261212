@@ -11,6 +11,14 @@ body {
 }
 #app { position: relative; width: 100vw; height: 100vh; min-width: 960px; min-height: 600px; }
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+/* Low-HP danger vignette (class toggled by main.js render). */
+.screen.lowhp::after {
+  content: ''; position: absolute; inset: 0; z-index: 45; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 52%,
+    rgba(194,30,30,.42) 100%);
+  animation: lowhp-pulse 1.5s ease-in-out infinite;
+}
+@keyframes lowhp-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 
 /* Volcanic backdrop: layered gradients + drifting ember particles (JS). */
 .backdrop {
